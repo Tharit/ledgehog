@@ -4276,3 +4276,9 @@ plugins/importers/email.md §5.
 plugins/importers/email.md §5, §6.
 
 - **The brand stays in a line's short name** (user, 2026-11-22). Told to drop brands, the model reduced "Ravensburger Mein Zuhause" to "Mein Zuhause", which names nothing. A known brand identifies an article and hints its category; an unknown one costs a word and hurts nothing. What goes is the padding: sizes, colours, search keywords, claims. Rejected: *the brand only where it identifies the article* (tested the same, but asks the model a judgement it made the same way every time).
+
+## D281 A card is fetched through today
+
+plugins/importers/fints.md §6a.
+
+- **The card request reaches today** (user, 2026-12-03). The card's balance is the balance now and counts the day's pending charges, while the request stopped the day before: €242 of charges from the fetch day stayed in the figure with no entry to take them out, and the reported balance was off by that much. Fetched through today, every entry the figure counts is delivered; today's billed entries only feed the balance, and coverage still ends at the last closed day. Rejected: *no balance for cards* (drops a figure that is right once its entries are complete).
