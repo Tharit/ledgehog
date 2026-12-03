@@ -173,3 +173,28 @@ def test_pending_entries_in_another_currency_than_the_balance_fail_the_run() -> 
     other = {**unbilled("20261028", "1,00"), "currency": "USD"}
     with pytest.raises(ParseFailed):
         read(other, balance=CardBalance("D", "5,00", "EUR", "20261030"))
+
+
+# ---- the request reaches today ----------------------------------------------------------------------
+
+
+def test_a_billed_entry_of_today_is_not_imported_nor_counted_but_comes_off_the_balance() -> None:
+    result = read(
+        entry("20261030", "5,00"),
+        entry("20261101", "8,00"),
+        entry("20261101", "0,00"),
+        balance=CardBalance("D", "100,00", "EUR", "20261101"),
+    )
+    assert [r.amount_minor for r in result.rows] == [-500] and result.filtered == 0
+    assert (result.balance_minor, result.balance_on) == (-9200, UNTIL)
+
+
+def test_a_pending_entry_of_today_comes_off_the_balance_and_leaves_the_coverage_at_the_closed_day() -> None:
+    result = read(
+        entry("20261030", "5,00"),
+        unbilled("20261101", "8,00"),
+        balance=CardBalance("D", "100,00", "EUR", "20261101"),
+    )
+    assert result.covered_through == UNTIL
+    # booked balance on the 1st: -92,00; rolled back to the 31st with nothing booked on the 1st
+    assert (result.balance_minor, result.balance_on) == (-9200, UNTIL)

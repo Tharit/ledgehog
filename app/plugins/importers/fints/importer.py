@@ -272,7 +272,7 @@ class _Session(FetchSessionBase):
             if account is None or kind is None:
                 raise AccountUnsupported("the bank offers no statement or card request for this account")
             if kind == "card":
-                return dialog.card(account, start, until, with_tan=plan.attach(CARD_REQUEST))
+                return dialog.card(account, start, today, with_tan=plan.attach(CARD_REQUEST))
             return dialog.statements(account, start, until, with_tan=plan.attach(STATEMENT_REQUEST))
 
         answer = self._run(request)

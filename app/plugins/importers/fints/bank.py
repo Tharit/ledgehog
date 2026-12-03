@@ -115,8 +115,8 @@ class Dialog(Protocol):
         ...
 
     def card(self, account: UpdAccount, since: date, until: date, *, with_tan: bool) -> CardAnswer:
-        """The card's transactions of `since` to `until` (all pages) with its current balance
-        (fints.md §6a). `with_tan` as for `statements`."""
+        """The card's transactions of `since` to `until` (the importer passes today; all
+        pages) with its current balance (fints.md §6a). `with_tan` as for `statements`."""
         ...
 
 

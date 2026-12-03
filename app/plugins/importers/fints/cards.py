@@ -4,7 +4,9 @@ An entry the bank marks as not yet billed is the card's pending item: it can cha
 no reference, so it is not imported. It still counts twice: coverage stops before the earliest of its
 booking dates (an item billed later keeps its booking date, and the next fetch must reach it), and the
 bank's current balance includes it, so it is taken off to get the booked balance. That figure is then
-dated and rolled back by the same rule as a statement's. Nothing here names a value in a message: no
+dated and rolled back by the same rule as a statement's. The request reaches today, as the balance is the
+balance now: a billed entry of today is not imported (its day is not closed) but is rolled back with the
+rest. Nothing here names a value in a message: no
 card number, no amount.
 """
 
@@ -45,8 +47,11 @@ class _Unbilled:
 
 
 def read_card(answer: CardAnswer, *, until: date, minor_units_of: Callable[[str], int]) -> CardRead:
-    """Rows, coverage and balance of `answer`. `until` is the last closed day, the day before today."""
+    """Rows, coverage and balance of `answer`. `until` is the last closed day, the day before today.
+    The answer reaches today: a billed entry after `until` is no row (its day is not closed, the next fetch
+    brings it) and not counted, but it is subtracted in the balance, which includes it."""
     rows: list[IncomingRow] = []
+    later: list[IncomingRow] = []  # billed after `until`: the balance arithmetic only
     unbilled: list[_Unbilled] = []
     filtered = 0
     for entry in answer.entries:
@@ -58,13 +63,14 @@ def read_card(answer: CardAnswer, *, until: date, minor_units_of: Callable[[str]
             unbilled.append(_Unbilled(booked_on, amount, currency))
             continue
         if amount == 0:
-            filtered += 1
+            filtered += booked_on <= until
             continue
-        rows.append(_row(entry, booked_on, amount, currency, minor_units_of))
+        row = _row(entry, booked_on, amount, currency, minor_units_of)
+        (later if booked_on > until else rows).append(row)
     covered = until
     if unbilled:
         covered = min(until, min(u.booked_on for u in unbilled) - timedelta(days=1))
-    balance, balance_on = _balance(answer, rows, unbilled, covered, minor_units_of)
+    balance, balance_on = _balance(answer, [*rows, *later], unbilled, covered, minor_units_of)
     return CardRead(tuple(rows), filtered, covered, balance, balance_on)
 
 

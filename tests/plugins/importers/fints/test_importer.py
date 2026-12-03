@@ -723,7 +723,7 @@ def test_a_card_fetch_sends_the_card_request_not_the_statement_request_and_maps_
     assert bank.requests == []
     ((account, since, until, with_tan),) = bank.card_requests
     assert (account.account_number, with_tan) == (CARD, False)
-    assert (since, until) == (date(2026, 10, 1), date(2026, 10, 31))
+    assert (since, until) == (date(2026, 10, 1), TODAY)  # a card is asked through today
     assert [(r.amount_minor, r.source_format, r.source_id) for r in result.rows] == [
         (-1250, "hkkku", None),
         (920, "hkkku", None),
